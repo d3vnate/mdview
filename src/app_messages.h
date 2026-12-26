@@ -22,3 +22,4 @@ constexpr UINT kMsgZoom           = WM_APP + 7;  // payload: double*
 constexpr UINT kMsgFocus          = WM_APP + 8;
 constexpr UINT kMsgApplyTheme     = WM_APP + 9;
 constexpr UINT kMsgDropContent    = WM_APP + 10;  // payload: DropContent*
+constexpr UINT kMsgAbout          = WM_APP + 11;

@@ -1,7 +1,11 @@
 /* SPDX-License-Identifier: MIT */
 :root {
   --bg: #ffffff;
-  --fg: #1f2328;
+  --fg: #2a3138;
+  --text-strong: #0b0f14;
+  --text-medium: #4a525c;
+  --text-soft: #5f6873;
+  --text-faint: #6a737d;
   --muted: #59636e;
   --border: #d1d9e0;
   --topbar-bg: #f6f8fa;
@@ -11,14 +15,18 @@
   --link: #0969da;
   --accent: #0969da;
   --hover: rgba(0, 0, 0, 0.06);
-  --quote: #59636e;
+  --quote: #5f6873;
   --table-alt: #f6f8fa;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #0d1117;
-    --fg: #e6edf3;
+    --fg: #c9d1d9;
+    --text-strong: #f0f6fc;
+    --text-medium: #aab4be;
+    --text-soft: #8e98a4;
+    --text-faint: #7d8590;
     --muted: #9198a1;
     --border: #3d444d;
     --topbar-bg: #010409;
@@ -28,7 +36,7 @@
     --link: #4493f8;
     --accent: #4493f8;
     --hover: rgba(255, 255, 255, 0.08);
-    --quote: #9198a1;
+    --quote: #8e98a4;
     --table-alt: #161b22;
   }
 }
@@ -182,7 +190,7 @@ body {
   font-weight: 600;
 }
 
-#toc a.toc-l1 { padding-left: 8px; }
+#toc a.toc-l1 { padding-left: 8px; font-weight: 600; }
 #toc a.toc-l2 { padding-left: 20px; }
 #toc a.toc-l3 { padding-left: 32px; }
 #toc a.toc-l4 { padding-left: 44px; }
@@ -200,12 +208,17 @@ body {
   max-width: 860px;
   margin: 0 auto;
   padding: 28px 44px 96px;
+  overflow-wrap: break-word;
 }
 
 /* ---------------------------------------------------------------- markdown */
 
 #doc > :first-child {
   margin-top: 0;
+}
+
+#doc > :last-child {
+  margin-bottom: 0;
 }
 
 #doc h1,
@@ -220,25 +233,42 @@ body {
   scroll-margin-top: 16px;
 }
 
+#doc h3,
+#doc h4,
+#doc h5,
+#doc h6 {
+  margin-top: 1.3em;
+}
+
 #doc h1 {
   font-size: 2em;
+  color: var(--text-strong);
   padding-bottom: 0.3em;
   border-bottom: 1px solid var(--border);
 }
 
 #doc h2 {
   font-size: 1.5em;
+  color: var(--text-strong);
   padding-bottom: 0.3em;
   border-bottom: 1px solid var(--border);
 }
 
-#doc h3 { font-size: 1.25em; }
-#doc h4 { font-size: 1em; }
-#doc h5 { font-size: 0.9em; }
-#doc h6 { font-size: 0.85em; color: var(--muted); }
+#doc h3 { font-size: 1.25em; color: var(--text-medium); }
+#doc h4 { font-size: 1em; color: var(--text-medium); }
+#doc h5 { font-size: 0.9em; color: var(--text-soft); }
+#doc h6 { font-size: 0.85em; color: var(--text-faint); }
 
 #doc p {
   margin: 0 0 1em;
+}
+
+#doc strong {
+  color: var(--text-strong);
+}
+
+#doc em {
+  color: var(--text-soft);
 }
 
 #doc a {
@@ -260,15 +290,46 @@ body {
   margin: 0.2em 0;
 }
 
+#doc li::marker {
+  color: var(--text-faint);
+}
+
 #doc li > p {
   margin: 0.3em 0;
 }
 
+#doc li > p:first-child {
+  margin-top: 0;
+}
+
+#doc li > p:last-child {
+  margin-bottom: 0;
+}
+
+#doc li > ul,
+#doc li > ol {
+  margin: 0.25em 0;
+  padding-left: 1.5em;
+}
+
 #doc blockquote {
   margin: 0 0 1em;
-  padding: 0 1em;
+  padding: 0.6em 1em;
   color: var(--quote);
   border-left: 4px solid var(--border);
+}
+
+#doc blockquote > :first-child {
+  margin-top: 0;
+}
+
+#doc blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+#doc blockquote blockquote {
+  margin: 0.6em 0;
+  border-left-color: var(--muted);
 }
 
 #doc hr {
@@ -281,6 +342,7 @@ body {
 #doc code {
   font-family: "Cascadia Mono", "Cascadia Code", Consolas, "Courier New", monospace;
   font-size: 0.88em;
+  color: var(--text-soft);
   background: var(--code-bg);
   border: 1px solid var(--code-border);
   border-radius: 4px;
@@ -299,12 +361,14 @@ body {
 #doc pre code {
   display: block;
   padding: 14px 16px;
+  color: var(--text-medium);
   background: transparent;
   border: 0;
   border-radius: 0;
   font-size: 13px;
   line-height: 1.55;
   white-space: pre;
+  tab-size: 4;
 }
 
 #doc .table-wrap {
@@ -326,6 +390,7 @@ body {
 }
 
 #doc th {
+  color: var(--text-soft);
   background: var(--table-alt);
   font-weight: 600;
 }
@@ -343,6 +408,7 @@ body {
 #doc input[type="checkbox"] {
   margin-right: 0.4em;
   vertical-align: middle;
+  accent-color: var(--text-soft);
 }
 
 #doc li.task-list-item {
@@ -354,7 +420,7 @@ body {
 }
 
 #doc del {
-  color: var(--muted);
+  color: var(--text-faint);
 }
 
 /* ---------------------------------------------------------------- states */

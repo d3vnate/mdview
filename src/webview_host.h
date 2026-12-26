@@ -35,6 +35,7 @@ private:
     void OnNavigationStarting(ICoreWebView2NavigationStartingEventArgs* args);
     void OnNewWindowRequested(ICoreWebView2NewWindowRequestedEventArgs* args);
     void OnAcceleratorKey(ICoreWebView2AcceleratorKeyPressedEventArgs* args);
+    void OnContextMenuRequested(ICoreWebView2ContextMenuRequestedEventArgs* args);
 
     std::wstring DocUrlToPath(const std::wstring& url) const;
     void HandleExternalNavigation(const std::wstring& uri);

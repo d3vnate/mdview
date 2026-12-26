@@ -26,6 +26,16 @@ struct AppState {
 
 AppState g_app;
 
+void ShowAboutDialog() {
+    const std::wstring version = L"" MDVIEW_VERSION_STRING;
+    const std::wstring text =
+        L"Markdown Viewer " + version +
+        L"\n\nA minimal Markdown viewer for Windows 11.\n"
+        L"MIT License.\n\n"
+        L"https://github.com/d3vnate/mdview/releases/latest";
+    MessageBoxW(g_hwnd, text.c_str(), L"About Markdown Viewer", MB_OK | MB_ICONINFORMATION);
+}
+
 std::string MakeErrorHtml(const std::wstring& message) {
     return "<div class=\"error\"><h2>Unable to open file</h2><p>" +
            util::HtmlEscape(util::WideToUtf8(message)) + "</p></div>";
@@ -171,6 +181,10 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
 
         case kMsgFocus:
             if (g_app.web) g_app.web->Focus();
+            return 0;
+
+        case kMsgAbout:
+            ShowAboutDialog();
             return 0;
 
         case kMsgDropContent: {

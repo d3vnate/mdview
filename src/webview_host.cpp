@@ -228,6 +228,19 @@ void WebViewHost::OnControllerCreated(HRESULT hr, ICoreWebView2Controller* contr
             .Get(),
         &token);
 
+    ComPtr<ICoreWebView2_11> webview11;
+    if (SUCCEEDED(webview_.As(&webview11))) {
+        webview11->add_ContextMenuRequested(
+            Callback<ICoreWebView2ContextMenuRequestedEventHandler>(
+                [this](ICoreWebView2*, ICoreWebView2ContextMenuRequestedEventArgs* args)
+                    -> HRESULT {
+                    OnContextMenuRequested(args);
+                    return S_OK;
+                })
+                .Get(),
+            &token);
+    }
+
     if (!docFolder_.empty()) SetDocumentFolder(docFolder_);
     ready_ = true;
     webview_->Navigate(L"https://app.local/index.html");
@@ -493,6 +506,40 @@ void WebViewHost::OnNewWindowRequested(ICoreWebView2NewWindowRequestedEventArgs*
 
     args->put_Handled(TRUE);
     HandleExternalNavigation(uri);
+}
+
+void WebViewHost::OnContextMenuRequested(ICoreWebView2ContextMenuRequestedEventArgs* args) {
+    ComPtr<ICoreWebView2Environment9> env9;
+    ComPtr<ICoreWebView2ContextMenuItemCollection> items;
+    if (FAILED(environment_.As(&env9)) || !env9) return;
+    if (FAILED(args->get_MenuItems(&items)) || !items) return;
+
+    ComPtr<ICoreWebView2ContextMenuItem> about;
+    HRESULT hr = env9->CreateContextMenuItem(
+        L"About Markdown Viewer", nullptr,
+        COREWEBVIEW2_CONTEXT_MENU_ITEM_KIND_COMMAND, &about);
+    if (FAILED(hr) || !about) return;
+
+    EventRegistrationToken token{};
+    about->add_CustomItemSelected(
+        Callback<ICoreWebView2CustomItemSelectedEventHandler>(
+            [this](ICoreWebView2ContextMenuItem*, IUnknown*) -> HRESULT {
+                if (hwnd_) PostMessageW(hwnd_, kMsgAbout, 0, 0);
+                return S_OK;
+            })
+            .Get(),
+        &token);
+
+    UINT32 count = 0;
+    items->get_Count(&count);
+
+    ComPtr<ICoreWebView2ContextMenuItem> separator;
+    hr = env9->CreateContextMenuItem(
+        L"", nullptr, COREWEBVIEW2_CONTEXT_MENU_ITEM_KIND_SEPARATOR, &separator);
+    if (SUCCEEDED(hr) && separator) {
+        items->InsertValueAtIndex(count++, separator.Get());
+    }
+    items->InsertValueAtIndex(count, about.Get());
 }
 
 void WebViewHost::OnAcceleratorKey(ICoreWebView2AcceleratorKeyPressedEventArgs* args) {

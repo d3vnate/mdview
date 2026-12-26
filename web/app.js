@@ -128,19 +128,35 @@
     return rules;
   }
 
-  function highlightCode(text, lang) {
-    lang = LANG_ALIASES[lang] || lang;
-    var rules = rulesFor(lang);
-    if (!rules) return escapeHtml(text);
+  var highlightCache = {};
 
+  function compiledHighlighter(lang) {
+    lang = LANG_ALIASES[lang] || lang;
+    if (!KNOWN[lang]) return null;
+    if (Object.prototype.hasOwnProperty.call(highlightCache, lang)) {
+      return highlightCache[lang];
+    }
+
+    var rules = rulesFor(lang);
     var combined = rules.map(function (rule) { return '(' + rule.src + ')'; }).join('|');
     var flags = (lang === 'sql') ? 'gmi' : 'gm';
-    var re;
+    var entry = null;
     try {
-      re = new RegExp(combined, flags);
+      entry = { re: new RegExp(combined, flags), rules: rules };
     } catch (err) {
-      return escapeHtml(text);
+      entry = null;
     }
+    highlightCache[lang] = entry;
+    return entry;
+  }
+
+  function highlightCode(text, lang) {
+    var compiled = compiledHighlighter(lang);
+    if (!compiled) return escapeHtml(text);
+
+    var rules = compiled.rules;
+    var re = compiled.re;
+    re.lastIndex = 0;
 
     var out = '';
     var last = 0;
@@ -183,7 +199,7 @@
       var found = /language-([\w+#.-]+)/i.exec(cls);
       if (!found) continue;
       var lang = found[1].toLowerCase();
-      if (!rulesFor(lang)) continue;
+      if (!compiledHighlighter(lang)) continue;
       code.innerHTML = highlightCode(code.textContent, lang);
       code.dataset.highlighted = '1';
     }
@@ -239,6 +255,7 @@
       var link = document.createElement('a');
       link.href = '#' + heading.id;
       link.textContent = heading.textContent;
+      link.title = heading.textContent;
       link.className = 'toc-l' + heading.tagName.charAt(1);
       link.dataset.target = heading.id;
       link.addEventListener('click', (function (target, anchor) {

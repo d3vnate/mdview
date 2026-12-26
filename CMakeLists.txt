@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 cmake_minimum_required(VERSION 3.20)
 
-project(mdview LANGUAGES C CXX RC)
+project(mdview VERSION 1.1.0 LANGUAGES C CXX RC)
 
 if (NOT MSVC)
     message(FATAL_ERROR "mdview targets Windows with MSVC. Build it from a Visual Studio Developer Command Prompt.")
@@ -115,6 +115,7 @@ target_compile_definitions(mdview PRIVATE
     _UNICODE
     WIN32_LEAN_AND_MEAN
     NOMINMAX
+    MDVIEW_VERSION_STRING="${PROJECT_VERSION}"
 )
 
 target_compile_options(mdview PRIVATE
